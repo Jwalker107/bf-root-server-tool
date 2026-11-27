@@ -1,0 +1,13 @@
+{
+  "name": "bf-root-server-tool",
+  "version": "1.0.0",
+  "description": "The bigfix-root-mcp surface as a command line tool: read-only BigFix root server access, offline relevance analysis and documentation search, and the BigFix authoring workflows, invoked through Bash instead of an MCP server.",
+  "keywords": [
+    "bigfix",
+    "besapi",
+    "relevance",
+    "actionscript",
+    "bes"
+  ],
+  "license": "MIT"
+}

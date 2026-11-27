@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bf-root-server-tool"
+version = "1.0.0"
+description = "The bigfix-root-mcp tool surface as a command line tool"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+keywords = ["bigfix", "besapi", "relevance", "cli"]
+
+# The whole point of this package: the 11 fastmcp-free modules of
+# bigfix-root-mcp do the work, so every dependency it has arrives through it
+# and nothing is pinned twice. Installing it also brings fastmcp, which this
+# tool never serves over - it only reuses the ToolError class and the error
+# translation built on it (see bf_root_server/errors.py).
+dependencies = [
+    "bigfix-root-mcp>=1.3.0",
+]
+
+[project.scripts]
+bf-root-server = "bf_root_server.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff>=0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["scripts/bf_root_server"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "PL"]
+# A command mirrors one MCP tool's parameter list, and some of those tools take
+# a dozen parameters (client_query). Splitting them into option objects would
+# break the parity this package exists to keep, so the argument-count rules are
+# off here rather than suppressed one function at a time.
+ignore = ["PLR0913", "PLR0917"]
+
+[tool.ruff.lint.per-file-ignores]
+# build_parser is one long declaration of the command surface; breaking it up
+# by statement count would scatter the surface rather than clarify it.
+"scripts/bf_root_server/cli.py" = ["PLR0915"]
+# Tests assert on literal exit codes and counts; that is the assertion.
+"tests/*" = ["PLR2004", "PLC0415"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
